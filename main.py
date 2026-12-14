@@ -1,41 +1,43 @@
-"""One line about a bowl that tastes like being looked after.
+"""A tiny keepsake for a dumpling trick that hides soup inside the fold."""
 
-This script guards the line's shape -- present, single, printable,
-and within budget -- then serves it to the expected output file.
-"""
+import os
 
-from pathlib import Path
-
-SENTENCE = "Mom's tomato-and-egg noodles taste like home because the eggs fry until their edges lace, then tomato juice — never water — softens the noodles while she judges your appetite by eye."
-CHAR_BUDGET = 199
-
-
-def check_the_bowl(text):
-    if text == "" or text.isspace():
-        raise ValueError("an empty bowl feeds nobody")
-    if len(text.splitlines()) != 1:
-        raise ValueError("the recipe fits on a single line")
-    if "\t" in text:
-        raise ValueError("no tabs at the table")
-    for ch in text:
-        if ord(ch) < 0x20 or ord(ch) == 0x7F:
-            raise ValueError("control characters spoil the broth")
-    if len(text) > CHAR_BUDGET:
-        raise ValueError(f"{len(text)} characters overflow the {CHAR_BUDGET}-char bowl")
-    if "noodles" not in text.lower():
-        raise ValueError("a bowl of home must mention its noodles")
+PEA_OF_BROTH_LINE = (
+    "Grandma's pork dumplings taste like home because she folds a pea of "
+    "frozen broth into each one, so the first bite bursts before you can "
+    "say you're full."
+)
 
 
-def serving_spot():
-    counter = Path("/output")
-    return (counter / "entry.txt") if counter.exists() else Path("./entry.txt")
+def pinch_the_pleats(line: str) -> str:
+    """Check the one-liner the way fingers check a sealed dumpling edge."""
+    if "\n" in line or "\r" in line:
+        raise ValueError("the entry must stay on a single line")
+    if "\t" in line:
+        raise ValueError("tabs would wrinkle the wrapper")
+    for ch in line:
+        if ord(ch) < 32 or ord(ch) == 127:
+            raise ValueError("control characters do not belong at the table")
+    lowered = line.lower()
+    for needed in ("dumplings", "frozen broth", "grandma", "bursts"):
+        if needed not in lowered:
+            raise ValueError(f"missing the flavour of {needed!r}")
+    if not line.endswith(".") or line.count(".") != 1:
+        raise ValueError("let the sentence land with exactly one final full stop")
+    if not 80 <= len(line) <= 220:
+        raise ValueError("one line, but not a cramped or sprawling one")
+    if line != line.strip():
+        raise ValueError("trim the stray flour from both ends")
+    return line
 
 
-def main():
-    check_the_bowl(SENTENCE)
-    serving_spot().write_bytes(SENTENCE.encode("utf-8"))
-    print(SENTENCE)
+def serve_from_the_steamer() -> None:
+    ready = pinch_the_pleats(PEA_OF_BROTH_LINE)
+    print(ready)
+    if os.path.isdir("/output"):
+        with open("/output/entry.txt", "w", encoding="utf-8", newline="\n") as tray:
+            tray.write(ready + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    serve_from_the_steamer()
